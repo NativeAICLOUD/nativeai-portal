@@ -1,35 +1,61 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { z } from 'zod';
+import { escapeHtml } from '@/lib/booking/emails';
+import { isValidEmail } from '@/lib/booking/shared';
+import { clientIp, createRateLimiter } from '@/lib/rate-limit';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+const rateLimited = createRateLimiter({ limit: 5, windowMs: 10 * 60_000 });
+
+const bodySchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  email: z.string().trim().max(160).refine(isValidEmail),
+  company: z.string().trim().max(120).optional(),
+  phone: z.string().trim().max(32).optional(),
+  topic: z.string().trim().min(1).max(120),
+  message: z.string().trim().max(4000).optional(),
+  // honeypot — hidden from people, so only bots fill it
+  website: z.string().optional(),
+});
+
 export async function POST(request: Request) {
+  if (rateLimited(clientIp(request))) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  }
+
+  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+  }
+  // Bots get a success response so they do not retry; nothing is sent.
+  if (parsed.data.website) return NextResponse.json({ success: true });
+
+  // Everything below goes into HTML — escape the visitor's input.
+  const { name, email, topic } = parsed.data;
+  const safe = {
+    name: escapeHtml(name),
+    email: escapeHtml(email),
+    company: escapeHtml(parsed.data.company || ''),
+    phone: escapeHtml(parsed.data.phone || ''),
+    topic: escapeHtml(topic),
+    message: escapeHtml(parsed.data.message || ''),
+  };
+
   try {
-    const body = await request.json();
-    const { name, email, company, phone, topic, message } = body as {
-      name: string;
-      email: string;
-      company?: string;
-      phone?: string;
-      topic: string;
-      message?: string;
-    };
-
-    if (!name || !email || !topic) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
-    }
-
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: 'NativeCloud <noreply@nativeai.cloud>',
       to: ['artan@nativeai.cloud'],
       replyTo: email,
       subject: `New consultation request — ${name}`,
-      html: buildEmail({ name, email, company, phone, topic, message }),
+      html: buildEmail(safe),
     });
+    if (error) throw new Error(error.message);
 
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error('[contact] email error:', err);
+    console.error('[contact] email error:', err instanceof Error ? err.message : err);
     return NextResponse.json({ error: 'Failed to send email' }, { status: 500 });
   }
 }

@@ -17,8 +17,8 @@ import { Constants } from '@/Constants';
  */
 
 // Routes without the marketing chrome (same list as BackToTopButton), plus the
-// contact page itself, where the button would only link to the current page.
-const EXCLUDED_PREFIXES = ['/login', '/sign-up', '/dashboard', Constants.PAGES.GET_IN_TOUCH];
+// contact and schedule-call pages, where the button would only link to the same booking flow.
+const EXCLUDED_PREFIXES = ['/login', '/sign-up', '/dashboard', Constants.PAGES.GET_IN_TOUCH, Constants.PAGES.SCHEDULE_CALL];
 
 // Two thresholds so the button doesn't flicker when the scroll position
 // hovers around a single cut-off.

@@ -1,37 +1,27 @@
+import type { Metadata } from 'next';
 import { Constants } from '@/Constants';
-import { BGGroupLogo, Location, PhoneBlue, PinMarkerBlue } from '@/ImagePath';
+import { Location, PhoneBlue, PinMarkerBlue } from '@/ImagePath';
 import Image from 'next/image';
-import { Link } from 'react-transition-progress/next';
-import ContactEngineerSection from '../components/partials/get-in-touch/ContactEngineerSection';
+import BookingExperience from '../components/partials/booking/BookingExperience';
+
+const title = 'Talk to an Engineer | NativeCloud';
+const description =
+  'Book a free 30-minute consultation with NativeCloud’s AI and cloud engineers on Microsoft Teams.';
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: Constants.PAGES.GET_IN_TOUCH },
+  openGraph: { title, description, url: Constants.PAGES.GET_IN_TOUCH },
+  twitter: { title, description },
+};
 
 const GetInTouchPage = () => {
   return (
-    <div className={`relative min-h-full font-switzer`}>
-      <div className="hero-bg-blue absolute w-full h-full z-[-1] top-16 inset-x-0">
-        <Image src={BGGroupLogo} alt="Design Element" layout="fill" objectFit="contain" objectPosition='right 22%' quality={100} />
-      </div>
-      <div className={'relative mx-auto max-w-9xl px-2 sm:px-4 md:px-6 2xl:px-0'}>
-        <div className="top flex items-start lg:justify-between pt-24 sm:pt-28 gap-10">
-          <div className="relative side xl:pl-4 z-1 px-10 md:px-0 text-center md:text-left">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 text-sm text-[#6b7280] hover:text-[#111] transition-colors mb-4 group"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 transition-transform group-hover:-translate-x-0.5">
-                <path d="M19 12H5M12 5l-7 7 7 7" />
-              </svg>
-              Back to home
-            </Link>
+    <div className="relative min-h-full font-switzer">
+      <BookingExperience />
 
-            <p className="m-0 mb-3 text-[12px] font-medium uppercase tracking-[0.18em] text-[#64748B]">Get in touch</p>
-          </div>
-        </div>
-
-      </div>
-
-      <ContactEngineerSection />
-
-      <div className="section mt-0 mx-auto max-w-9xl px-2">
+      <div className="section mt-0 mx-auto max-w-9xl px-2 pt-10 sm:pt-14">
 
         {/* Map */}
         <div className="pb-16 sm:pb-20 lg:pb-28">
@@ -40,7 +30,6 @@ const GetInTouchPage = () => {
               <Image
                 src={Location}
                 alt="NativeCloud office at East Gate Skopje"
-                priority
                 className={'relative w-full h-full rounded-20 object-cover shadow-[0_24px_60px_-12px_rgba(15,23,42,0.35)]'}
               />
               {/* soft shade so the office card reads on any part of the photo */}
