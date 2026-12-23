@@ -18,14 +18,15 @@ const pillSerif = Instrument_Serif({
 // larger, with the highlight in the italic serif instead of the blue marker tint.
 // `pill: true` uses the "Intelligence at every layer" design instead: the whole
 // slogan in the serif, with the highlight in an italic periwinkle pill on its own line.
-const SLOGANS: { pre: string; highlight: string; post: string; editorial?: boolean; pill?: boolean; mobile?: boolean }[] = [
-  { pre: '', highlight: 'Web intelligence', post: ' for the agentic era', pill: true, mobile: true },
+const SLOGANS: { pre: string; highlight: string; post: string; editorial?: boolean; pill?: boolean; mobile?: boolean; mobileBreak?: boolean }[] = [
+  { pre: '', highlight: 'Web intelligence', post: ' for the agentic era', pill: true, mobile: true, mobileBreak: true },
   { pre: 'We make ', highlight: 'AI work', post: ' inside your business', editorial: true, mobile: true },
   { pre: '', highlight: 'Agentic AI', post: ' that acts, not just answers', mobile: true },
   { pre: 'Modernize & scale with ', highlight: 'Azure Certified', post: ' experts' },
   { pre: 'Your ', highlight: 'AI & Digital Transformation', post: ' partner' },
 ];
 // `mobile: true` — the slogans the mobile home hero rotates through.
+// `mobileBreak: true` — in the featured rotation, the text after the highlight starts on its own line.
 const FEATURED_SLOGANS = SLOGANS.filter((s) => s.mobile);
 const ROTATE_INTERVAL = 4200; // ms between slogan changes
 
@@ -37,11 +38,14 @@ const VARIANTS = {
       fontFamily: "'Switzer', sans-serif",
       fontSize: 'clamp(2.75rem, 4.4vw, 5.25rem)', // ~84px at 1920, ~60px at 1366, 44px floor
       fontWeight: 500,
-      lineHeight: 1.0,
+      lineHeight: 1.08,
       letterSpacing: '-0.04em',
       color: '#171717',
       margin: 0,
       maxWidth: 820,
+      WebkitFontSmoothing: 'antialiased',
+      MozOsxFontSmoothing: 'grayscale',
+      textRendering: 'optimizeLegibility',
     } as React.CSSProperties,
   },
   mobile: {
@@ -49,10 +53,13 @@ const VARIANTS = {
       fontFamily: "'Switzer', sans-serif",
       fontSize: 'clamp(2.4rem, 8vw, 2.75rem)',
       fontWeight: 500,
-      lineHeight: 1.02,
+      lineHeight: 1.08,
       letterSpacing: '-0.04em',
       margin: 0,
       color: '#171717',
+      WebkitFontSmoothing: 'antialiased',
+      MozOsxFontSmoothing: 'grayscale',
+      textRendering: 'optimizeLegibility',
     } as React.CSSProperties,
   },
 } as const;
@@ -121,7 +128,8 @@ export default function RotatingHeroHeadline({
   featuredOnly = false,
 }: {
   variant: 'desktop' | 'mobile';
-  /** Rotate only through the slogans flagged `mobile` (used by the mobile home hero). */
+  /** Rotate only through the slogans flagged `mobile`, all in the default design
+      (sans + blue marker highlight) — used by the home hero on mobile and desktop. */
   featuredOnly?: boolean;
 }) {
   const [index, setIndex] = useState(0);
@@ -136,10 +144,12 @@ export default function RotatingHeroHeadline({
 
   const cfg = VARIANTS[variant];
   const slogan = slogans[index];
-  // On mobile every slogan uses the same default design (bold sans + blue marker
-  // highlight); the pill and editorial designs are desktop-only.
-  const usePill = variant === 'desktop' && !!slogan.pill;
-  const useEditorial = variant === 'desktop' && !!slogan.editorial;
+  // The featured rotation (and mobile) uses one design for every slogan: bold sans +
+  // blue marker highlight. The pill and editorial designs only apply to the full desktop set.
+  const singleDesign = variant === 'mobile' || featuredOnly;
+  const usePill = !singleDesign && !!slogan.pill;
+  const useEditorial = !singleDesign && !!slogan.editorial;
+  const breakAfterHighlight = singleDesign && !!slogan.mobileBreak;
 
   if (usePill) {
     return (
@@ -181,7 +191,7 @@ export default function RotatingHeroHeadline({
 
   return (
     <>
-      {/* key={index} remounts the headline each change → replays fade + un-blur */}
+      {/* key={index} remounts the headline each change → replays the fade */}
       <h1
         key={index}
         className="hdr-rot-headline"
@@ -193,7 +203,14 @@ export default function RotatingHeroHeadline({
         ) : (
           <span className="hdr-highlight" style={HIGHLIGHT_STYLE}>{slogan.highlight}</span>
         )}
-        {slogan.post}
+        {breakAfterHighlight ? (
+          <>
+            <br />
+            {slogan.post.trimStart()}
+          </>
+        ) : (
+          slogan.post
+        )}
       </h1>
 
       <style>{REVEAL_CSS}</style>
@@ -206,8 +223,10 @@ const REVEAL_CSS = `
     animation: hdr-aiwork-reveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   @keyframes hdr-aiwork-reveal {
-    from { opacity: 0; filter: blur(16px); }
-    to   { opacity: 1; filter: blur(0); }
+    /* opacity only — a filter: blur() pass leaves text soft on some
+       browsers (notably iOS Safari) even after the animation ends */
+    from { opacity: 0; }
+    to   { opacity: 1; }
   }
   .hdr-pill-line {
     animation: hdr-pill-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;

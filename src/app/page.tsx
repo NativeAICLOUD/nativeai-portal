@@ -2,6 +2,7 @@ import EditorialHeadline from "./components/ui/EditorialHeadline";
 import CyclingWordPill from "./components/ui/CyclingWordPill";
 import { CONTAINER } from "./components/partials/services/ServiceUI";
 import AIInnovationSection from "./components/partials/home/AIInnovationSection";
+import CapabilitiesSection from "./components/partials/home/CapabilitiesSection";
 import DeliverySpectrumSection from "./components/partials/home/DeliverySpectrumSection";
 import EngineeredYourWaySection from "./components/partials/home/EngineeredYourWaySection";
 import ExpertiseSection from "./components/partials/home/ExpertiseSection";
@@ -30,6 +31,9 @@ export default function Home() {
 
       {/* What We Offer — Discovery, Prototype, Development & Growth */}
       <WhatWeOfferSection />
+
+      {/* Our Capabilities — stacked accordion of the eight capability areas */}
+      <CapabilitiesSection />
 
       {/* Industries intro — same design as the nearshore intro */}
       <IndustriesIntroSection />

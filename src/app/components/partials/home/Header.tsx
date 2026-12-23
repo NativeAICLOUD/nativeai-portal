@@ -31,8 +31,21 @@ function HomeHeader() {
           style={{ paddingTop: 'clamp(150px, 20vh, 220px)', paddingBottom: 'clamp(64px, 9vh, 104px)' }}
         >
 
-          {/* headline (rotates between slogans) */}
-          <RotatingHeroHeadline variant="desktop" />
+          {/* Eyebrow — same as the mobile hero; links to the About page */}
+          <p className="m-0 mb-5 text-[14px] font-medium uppercase tracking-[0.18em] text-[#1e1e1e]">
+            <Link
+              href={Constants.PAGES.ABOUT_US}
+              className="rounded-sm transition-colors duration-200 hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
+            >
+              About us
+            </Link>
+          </p>
+
+          {/* headline — rotates through the same featured slogans and design as mobile.
+              Fixed-height slot (two lines × line-height 1.08) so the content below never jumps. */}
+          <div style={{ minHeight: 'calc(clamp(2.75rem, 4.4vw, 5.25rem) * 2.16)' }}>
+            <RotatingHeroHeadline variant="desktop" featuredOnly />
+          </div>
 
           {/* supporting line — same copy and style as the About page intro */}
           <p className="m-0 mt-7 max-w-[560px] text-[19px] font-normal leading-[1.6] text-[#4B5563]">

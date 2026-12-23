@@ -13,7 +13,7 @@ export default function MobileHomeHero() {
   return (
     <div
       className="relative isolate overflow-hidden bg-white px-5"
-      style={{ paddingTop: 124 }}
+      style={{ paddingTop: 100 }}
     >
       {/* Blue glow drifting like fog, same as the desktop hero */}
       <HeroFog />
@@ -28,27 +28,26 @@ export default function MobileHomeHero() {
         </Link>
       </p>
 
-      {/* Fixed-height slot so the buttons below don't jump when the slogan changes */}
-      <div style={{ minHeight: '7.5rem', marginBottom: 24 }}>
+      {/* Fixed-height slot so the buttons below don't jump when the slogan changes —
+          sized to two headline lines (font-size × line-height 1.08 × 2). */}
+      <div style={{ minHeight: 'calc(clamp(2.4rem, 8vw, 2.75rem) * 2.16)', marginBottom: 32 }}>
         <RotatingHeroHeadline variant="mobile" featuredOnly />
       </div>
 
-      {/* Actions — stacked: a white pill matching the Claude partner badge,
-          then a quiet text link ~30px below it. */}
+      {/* Actions — stacked: full-width primary button, then a centred text link below it. */}
       <div className="flex flex-col items-center">
-        {/* Same pill as the Claude partner badge below: white, hairline border, 40px tall */}
         <Link
           href={Constants.PAGES.GET_IN_TOUCH}
-          className="flex w-full h-10 cursor-pointer items-center justify-center whitespace-nowrap rounded-md bg-black px-5 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-[#1A1818] active:bg-[#2E2B2B]"
+          className="flex h-12 w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-[10px] bg-black px-5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#1A1818] active:bg-[#2E2B2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
         >
           Let&apos;s talk
         </Link>
 
         <Link
           href={Constants.PAGES.SOLUTIONS}
-          className="group relative mt-[30px] inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-sm py-1 text-[15px] font-semibold text-[#2E2B2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-4"
+          className="group relative mt-5 inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-sm py-1 text-[15px] font-semibold text-[#2E2B2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-4"
         >
-          Hesitant? Let&apos;s explore
+          Explore our solutions
           <span
             aria-hidden="true"
             className="transition-transform duration-300 ease-out group-hover:translate-x-1 group-active:translate-x-1 motion-reduce:transition-none"
@@ -63,9 +62,8 @@ export default function MobileHomeHero() {
         </Link>
       </div>
 
-      {/* Claude partner badge — tap to open the partnership card.
-          Sits under a hairline as a quiet trust line, aligned with the text. */}
-      <div className="mt-6 mb-12 flex items-center">
+      {/* Claude partner badge — tap to open the partnership card. Centred under the actions. */}
+      <div className="mt-8 mb-12 flex items-center justify-center">
         <PartnerHoverCard official />
       </div>
     </div>

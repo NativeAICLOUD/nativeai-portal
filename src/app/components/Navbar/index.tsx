@@ -343,7 +343,7 @@ function Navbar() {
           className="shrink-0 cursor-pointer px-3 py-1.5 rounded-xl max-md:px-0"
           onClick={() => setSlideMenu(false)}
         >
-          <Logo isInvert={!lightNav} animated={false} className="!h-8 max-md:!h-7" />
+          <Logo isInvert={!lightNav} animated={false} className={`!h-8 ${pathname === '/' ? 'max-md:!h-[32px]' : 'max-md:!h-7'}`} />
         </div>
 
         {/* Desktop nav links */}
