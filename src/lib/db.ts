@@ -1,28 +1,21 @@
 import mongoose from 'mongoose';
 
-const connection = {} as any;
+let connecting: Promise<unknown> | null = null;
 
+/** Opens the shared connection. Concurrent callers on a cold start wait for the same attempt. */
 async function connect() {
-    if (connection.isConnected) {
+    if (mongoose.connection.readyState === 1) {
         return;
     }
-    if (mongoose.connections.length > 0) {
-        connection.isConnected = mongoose.connections[0].readyState;
-        if (connection.isConnected === 1) {
-            return;
-        }
-        await mongoose.disconnect();
-    }
-    const db = await mongoose.connect(process.env.MONGO_URL!);
-    connection.isConnected = db.connections[0].readyState;
+    connecting ??= mongoose.connect(process.env.MONGO_URL!).finally(() => {
+        connecting = null;
+    });
+    await connecting;
 }
 
 async function disconnect() {
-    if (connection.isConnected) {
-        if (process.env.NODE_ENV === 'production') {
-            await mongoose.disconnect();
-            connection.isConnected = false;
-        }
+    if (process.env.NODE_ENV === 'production') {
+        await mongoose.disconnect();
     }
 }
 const db = { connect, disconnect };

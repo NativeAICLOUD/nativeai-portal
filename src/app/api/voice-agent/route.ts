@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { generateText } from 'ai';
 import { z } from 'zod';
+import { denyBots, limitByIp } from '@/lib/spam/guard';
 import { VOICE_AGENT_LIMITS as L, VOICE_AGENT_MODEL, VOICE_AGENT_SYSTEM } from '@/lib/voice-agent';
 
 const bodySchema = z.object({
@@ -11,32 +12,17 @@ const bodySchema = z.object({
     .optional(),
 });
 
-/* Best-effort per-instance rate limit — enough to stop a single visitor hammering the
-   public demo; Fluid Compute reuses instances, but this is not a global limit. */
-const hits = new Map<string, { count: number; resetAt: number }>();
-
-function rateLimited(ip: string) {
-  const now = Date.now();
-  const entry = hits.get(ip);
-  if (!entry || entry.resetAt < now) {
-    hits.set(ip, { count: 1, resetAt: now + L.windowMs });
-    if (hits.size > 5000) for (const [k, v] of hits) if (v.resetAt < now) hits.delete(k);
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > L.requestsPerWindow;
-}
-
 export async function POST(request: Request) {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  if (rateLimited(ip)) {
-    return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
-  }
+  const limited = await limitByIp(request, 'voice', { limit: L.requestsPerWindow, windowMs: L.windowMs });
+  if (limited) return limited;
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: 'invalid_request' }, { status: 400 });
   }
+
+  const bot = await denyBots(request, 'voice');
+  if (bot) return bot;
 
   const { message, history = [] } = parsed.data;
 

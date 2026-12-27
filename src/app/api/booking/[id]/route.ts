@@ -9,11 +9,11 @@ import { cancelMeeting, moveMeeting } from '@/lib/booking/graph';
 import { sendBookingEmails } from '@/lib/booking/emails';
 import { toEmailData, toPublicBooking } from '@/lib/booking/serialize';
 import { manageUrl, verifyManageToken } from '@/lib/booking/token';
-import { clientIp, createRateLimiter } from '@/lib/rate-limit';
+import { limitByIp } from '@/lib/spam/guard';
 
 type Ctx = { params: Promise<{ id: string }> };
 
-const rateLimited = createRateLimiter({ limit: 30, windowMs: 10 * 60_000 });
+const LIMIT = { limit: 30, windowMs: 10 * 60_000 };
 
 const notFound = () => NextResponse.json({ error: 'not_found' }, { status: 404 });
 const unavailable = (label: string, err: unknown) => {
@@ -23,9 +23,8 @@ const unavailable = (label: string, err: unknown) => {
 
 /** Loads the booking only if the manage token matches; a wrong id and a wrong token look the same. */
 async function authorize(request: Request, ctx: Ctx): Promise<{ booking: any } | { response: NextResponse }> {
-  if (rateLimited(clientIp(request))) {
-    return { response: NextResponse.json({ error: 'rate_limited' }, { status: 429 }) };
-  }
+  const limited = await limitByIp(request, 'booking_manage', LIMIT);
+  if (limited) return { response: limited };
   const { id } = await ctx.params;
   const token = new URL(request.url).searchParams.get('t');
   if (!mongoose.isValidObjectId(id) || !verifyManageToken(id, token)) return { response: notFound() };
@@ -81,7 +80,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
       }
     }
 
-    after(() => sendBookingEmails('rescheduled', toEmailData(booking), manageUrl(new URL(request.url).origin, String(booking._id))));
+    if (!booking.held) after(() => sendBookingEmails('rescheduled', toEmailData(booking), manageUrl(new URL(request.url).origin, String(booking._id))));
     return NextResponse.json({ booking: toPublicBooking(booking) });
   } catch (err) {
     return unavailable('reschedule', err);
@@ -102,7 +101,7 @@ export async function DELETE(request: Request, ctx: Ctx) {
     booking.active = false;
     await booking.save();
 
-    after(() => sendBookingEmails('cancelled', toEmailData(booking), manageUrl(new URL(request.url).origin, String(booking._id))));
+    if (!booking.held) after(() => sendBookingEmails('cancelled', toEmailData(booking), manageUrl(new URL(request.url).origin, String(booking._id))));
     return NextResponse.json({ booking: toPublicBooking(booking) });
   } catch (err) {
     return unavailable('cancel', err);

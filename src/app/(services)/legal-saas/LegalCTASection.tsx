@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Constants } from '@/Constants';
 import { CONTAINER } from '@/app/components/partials/services/ServiceUI';
 import { toast } from '@/app/components/ui/notification-toast';
+import { HoneypotField, useFormGuard } from '@/app/components/partials/FormGuard';
 
 const checklist = [
   { title: 'Start with one team', body: 'One practice group, live in weeks.' },
@@ -39,6 +40,7 @@ export default function LegalCTASection() {
   const cardRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'error'>('idle');
+  const { trapRef, guardFields } = useFormGuard();
 
   const updateField = (field: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -57,6 +59,7 @@ export default function LegalCTASection() {
           company: form.company,
           topic: form.interest || 'AI Legal Workspace',
           message: form.role ? `Role: ${form.role}` : undefined,
+          ...guardFields(),
         }),
       });
       if (!res.ok) throw new Error('server');
@@ -129,6 +132,7 @@ export default function LegalCTASection() {
                   <p className="text-center text-[15px] text-[#BECBFF]">Thanks — we&apos;ll be in touch shortly.</p>
                 ) : (
                   <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                    <HoneypotField inputRef={trapRef} />
                     <div>
                       <label htmlFor="lcta-name" className="sr-only">Name</label>
                       <input

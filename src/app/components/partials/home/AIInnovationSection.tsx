@@ -3,10 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Mic, Square } from 'lucide-react';
-import { Link } from 'react-transition-progress/next';
-import { Constants } from '@/Constants';
-import { CONTAINER, Eyebrow, SECTION_Y } from './HomeUI';
-import { EditorialGlow, SerifAccent } from '@/app/components/ui/EditorialGlow';
 
 /* Waveform bar heights (%) — animated as a "listening" voice */
 const BARS = [30, 55, 80, 45, 95, 60, 35, 75, 50, 85, 40, 65, 28, 70, 48];
@@ -311,83 +307,5 @@ export function VoiceVisual() {
         {voiceActive ? 'Stop voice' : status === 'error' ? 'Try again' : 'Try voice command'}
       </button>
     </div>
-  );
-}
-
-/* Homepage "featured innovation" — the Realtime AI story.
-   Editorial intro + glow background, same treatment as the Industries intro. */
-export default function AIInnovationSection() {
-  return (
-    <section aria-labelledby="ai-innovation-heading" className="font-switzer relative isolate overflow-hidden bg-white">
-      <EditorialGlow />
-      <div>
-        <div className={`${CONTAINER} ${SECTION_Y} lg:px-20`}>
-          {/* Section intro */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
-            viewport={{ once: true, margin: '-60px' }}
-          >
-            <div className="mb-8"><Eyebrow>NativeCloud · AI Innovation</Eyebrow></div>
-            <h2
-              id="ai-innovation-heading"
-              className="m-0 max-w-[1100px] text-[44px] font-light leading-[1.02] tracking-[-0.035em] text-[#141414] sm:text-[64px] md:text-[80px] lg:text-[96px] xl:text-[108px]"
-            >
-              Less complexity.
-              <br />
-              More <SerifAccent>intelligence.</SerifAccent>
-            </h2>
-          </motion.div>
-
-          {/* Featured innovation — open layout on the page itself: story left, live demo right */}
-          <motion.div
-            className="mt-16 grid grid-cols-1 gap-12 lg:mt-24 lg:grid-cols-2 lg:gap-20"
-            initial={{ opacity: 0, y: 32 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-            viewport={{ once: true, margin: '-60px' }}
-          >
-            <div className="flex flex-col">
-              <span className="w-fit rounded-full bg-[#E1F0FF] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#0066B3]">
-                Featured innovation · Realtime AI
-              </span>
-              <h3 className="m-0 mt-6 text-[32px] font-medium leading-[1.08] tracking-[-0.03em] text-[#111827] sm:text-[40px] lg:text-[44px]">
-                Beyond chat.
-                <br />
-                AI that works with you.
-              </h3>
-              <p className="m-0 mt-5 text-[18px] leading-[1.5] text-[#4B5563]">
-                Speak naturally. Get answers. Automate workflows.
-              </p>
-
-              {/* Same CTA pair as the hero: black pill + text link */}
-              <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row sm:items-center lg:mt-auto lg:pt-10">
-                <Link
-                  href={Constants.PAGES.GET_IN_TOUCH}
-                  className="inline-flex h-10 min-w-[160px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-[#2E2B2B] px-5 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-[#242121] active:bg-[#1A1818]"
-                >
-                  Let&apos;s Talk
-                </Link>
-                <Link
-                  href="/services/ai-agents-rag"
-                  className="group inline-flex h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap px-2 text-[14px] font-semibold text-[#2E2B2B] transition-colors duration-200 hover:text-[#0066B3]"
-                >
-                  Explore Our AI Solutions
-                  <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">&rarr;</span>
-                </Link>
-              </div>
-            </div>
-
-            {/* Live voice demo — sits directly on the page */}
-            <div className="flex items-center justify-center">
-              <div className="w-full max-w-[460px]">
-                <VoiceVisual />
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </div>
-    </section>
   );
 }

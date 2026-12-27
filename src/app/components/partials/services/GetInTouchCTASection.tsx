@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { CONTAINER, Eyebrow } from './ServiceUI';
 import { toast } from '@/app/components/ui/notification-toast';
+import { HoneypotField, useFormGuard } from '@/app/components/partials/FormGuard';
 
 type FormState = { name: string; email: string; subject: string; message: string };
 const EMPTY_FORM: FormState = { name: '', email: '', subject: '', message: '' };
@@ -19,6 +20,7 @@ export default function GetInTouchCTASection({
 }) {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'error'>('idle');
+  const { trapRef, guardFields } = useFormGuard();
 
   const updateField = (field: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -36,6 +38,7 @@ export default function GetInTouchCTASection({
           email: form.email,
           topic: form.subject || topic,
           message: form.message,
+          ...guardFields(),
         }),
       });
       if (!res.ok) throw new Error('server');
@@ -76,6 +79,7 @@ export default function GetInTouchCTASection({
               <div className="mb-6"><Eyebrow>Contact form</Eyebrow></div>
               <h3 className="m-0 mb-6 text-[18px] font-medium leading-[1.25] text-[#111]">Send us a message</h3>
               <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <HoneypotField inputRef={trapRef} />
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="git-name" className="text-[13px] font-medium text-[#374151]">Name</label>
                   <input

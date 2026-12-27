@@ -23,8 +23,8 @@ function HomeHeader() {
       {/* Desktop hero — heading, search, CTAs and badge as one content-driven group.
           Top/bottom padding scale with viewport height so 13–14" laptops stay compact. */}
       <div className="relative isolate hidden overflow-hidden bg-white md:block">
-        {/* Soft blue fog spread behind the content */}
-        <HeroFog cover className="opacity-75" />
+        {/* Blue fog rolling along the bottom — identical to the mobile hero */}
+        <HeroFog />
 
         <div
           className="relative z-10 mx-auto w-full max-w-[1240px] px-6"

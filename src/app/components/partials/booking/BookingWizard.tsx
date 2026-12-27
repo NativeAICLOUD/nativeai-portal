@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Constants } from '@/Constants';
 import PhoneInputField from '@/app/components/ui/PhoneInputField';
+import { HoneypotField, useFormGuard } from '@/app/components/partials/FormGuard';
 import {
   BOOKING_LIMITS as LIMITS, BOOKING_SERVICES, isBusinessEmail, isValidEmail, serviceLabel,
   type BookingServiceId, type PublicBooking,
@@ -74,19 +75,16 @@ export default function BookingWizard({ onProgress, onSwitchToMessage }: Props) 
   const [timeZone, setTimeZone] = useState(detectTimeZone);
   const [details, setDetails] = useState<Details>({ name: '', email: '', company: '', phone: '', message: '' });
   const [touched, setTouched] = useState<Partial<Record<DetailKey, boolean>>>({});
-  const [website, setWebsite] = useState(''); // honeypot
+  const { trapRef, guardFields } = useFormGuard();
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [slotNotice, setSlotNotice] = useState<string | null>(null);
   const [result, setResult] = useState<{ booking: PublicBooking; manageUrl: string } | null>(null);
 
   const [requestId] = useState(() => crypto.randomUUID());
-  const startedAt = useRef(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const { state: availability, reload } = useAvailability(step === 2);
-
-  useEffect(() => { startedAt.current = Date.now(); }, []);
 
   useEffect(() => { onProgress(step, step === 4); }, [step, onProgress]);
 
@@ -132,7 +130,7 @@ export default function BookingWizard({ onProgress, onSwitchToMessage }: Props) 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          service, start: slot, ...details, timeZone, requestId, website, elapsedMs: Date.now() - startedAt.current,
+          service, start: slot, ...details, timeZone, requestId, ...guardFields(),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -385,11 +383,7 @@ export default function BookingWizard({ onProgress, onSwitchToMessage }: Props) 
                 {shown('message') && <p className={errorCls}>{shown('message')}</p>}
               </div>
 
-              {/* Honeypot: invisible to people and assistive tech; only bots fill it. */}
-              <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-                <label htmlFor="bk-website">Website</label>
-                <input id="bk-website" type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
-              </div>
+              <HoneypotField inputRef={trapRef} />
 
               {submitError && (
                 <p role="alert" className="mt-4 flex items-start gap-2 rounded-lg border border-[#ffcecb] bg-[#fff1f0] px-3.5 py-2.5 text-[13px] text-[#a40e26]">

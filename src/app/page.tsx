@@ -1,7 +1,6 @@
 import EditorialHeadline from "./components/ui/EditorialHeadline";
 import CyclingWordPill from "./components/ui/CyclingWordPill";
 import { CONTAINER } from "./components/partials/services/ServiceUI";
-import AIInnovationSection from "./components/partials/home/AIInnovationSection";
 import CapabilitiesSection from "./components/partials/home/CapabilitiesSection";
 import DeliverySpectrumSection from "./components/partials/home/DeliverySpectrumSection";
 import EngineeredYourWaySection from "./components/partials/home/EngineeredYourWaySection";
@@ -49,9 +48,6 @@ export default function Home() {
 
       {/* Practical AI & Cloud solutions — where Core Services used to be */}
       <PracticalSolutionsSection />
-
-      {/* Featured innovation — Realtime AI */}
-      <AIInnovationSection />
 
       {/* Dedicated nearshore teams — same design as /nearshore-teams hero */}
       <NearshoreIntroSection />

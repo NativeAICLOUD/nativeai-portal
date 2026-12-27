@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Constants } from '@/Constants';
 import { CONTAINER } from '@/app/components/partials/services/ServiceUI';
 import { toast } from '@/app/components/ui/notification-toast';
+import { HoneypotField, useFormGuard } from '@/app/components/partials/FormGuard';
 
 const checklist = [
   { title: 'Start small', body: 'One route, market or workflow.' },
@@ -41,6 +42,7 @@ export default function AirlineAcceleratorCTASection() {
   const cardRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'error'>('idle');
+  const { trapRef, guardFields } = useFormGuard();
 
   const updateField = (field: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -59,6 +61,7 @@ export default function AirlineAcceleratorCTASection() {
           company: form.company,
           topic: form.interest || 'Airline & Travel Booking',
           message: form.role ? `Role: ${form.role}` : undefined,
+          ...guardFields(),
         }),
       });
       if (!res.ok) throw new Error('server');
@@ -138,6 +141,7 @@ export default function AirlineAcceleratorCTASection() {
                   <p className="text-center text-[15px] text-[#60a5fa]">Thanks — we&apos;ll be in touch shortly.</p>
                 ) : (
                   <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                    <HoneypotField inputRef={trapRef} />
                     <div>
                       <label htmlFor="aacc-name" className="sr-only">Name</label>
                       <input

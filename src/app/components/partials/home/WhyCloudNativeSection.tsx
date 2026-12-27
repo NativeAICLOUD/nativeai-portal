@@ -4,37 +4,31 @@ import { motion } from 'framer-motion';
 import { Bot, Database, UserCheck, Rocket, ShieldCheck } from 'lucide-react';
 import { SECTION_PB } from './HomeUI';
 
+/* One brand blue for every icon, so the row stays calm. */
+const ICON_BLUE = '#2563EB';
+const ICON_BG = '#EEF3FE';
+
 /* Ordered as a story: the data foundation, the agents built on it, the
    human and security guardrails around them, then the outcome — speed. */
 const benefits = [
   {
     icon: Database,
-    color: '#7C3AED',
-    bg: '#F3EEFD',
     title: 'Grounded in your data',
   },
   {
     icon: Bot,
-    color: '#2563EB',
-    bg: '#EEF3FE',
     title: 'Agents that do the work',
   },
   {
     icon: UserCheck,
-    color: '#0F8B83',
-    bg: '#EEF8F6',
     title: 'Humans stay in control',
   },
   {
     icon: ShieldCheck,
-    color: '#E11D48',
-    bg: '#FDEEF1',
     title: 'Secure by design',
   },
   {
     icon: Rocket,
-    color: '#D97706',
-    bg: '#FBF7E8',
     title: 'Ship AI faster',
   },
 ];
@@ -76,7 +70,7 @@ export default function WhyCloudNativeSection() {
 
             {/* Columns */}
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-5 lg:gap-8">
-              {benefits.map(({ title, icon: Icon, color, bg }, i) => (
+              {benefits.map(({ title, icon: Icon }, i) => (
                 <motion.div
                   key={title}
                   className="group relative isolate flex h-full flex-col overflow-hidden rounded-[16px] border border-[#EEF0F3] bg-white p-5 transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-[6px] hover:border-[#BECBFF]/70 hover:shadow-[0_18px_40px_rgba(15,23,42,.08)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
@@ -101,12 +95,12 @@ export default function WhyCloudNativeSection() {
                     />
                   </span>
 
-                  {/* Icon tile — keeps its own colour on hover; only the card lifts and the
+                  {/* Icon tile — same blue on every card; only the card lifts and the
                       shared periwinkle fog fades in, so the row stays calm and one-toned. */}
-                  <span className="relative grid h-12 w-12 place-items-center rounded-[14px]" style={{ background: bg }}>
+                  <span className="relative grid h-12 w-12 place-items-center rounded-[14px]" style={{ background: ICON_BG }}>
                     <Icon
                       className="relative"
-                      style={{ color, height: 24, width: 24 }}
+                      style={{ color: ICON_BLUE, height: 24, width: 24 }}
                       strokeWidth={1.7}
                       aria-hidden="true"
                     />

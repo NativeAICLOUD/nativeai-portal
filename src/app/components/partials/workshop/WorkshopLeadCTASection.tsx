@@ -5,6 +5,7 @@ import { Link } from 'react-transition-progress/next';
 import { Constants } from '@/Constants';
 import { CONTAINER } from '@/app/components/partials/services/ServiceUI';
 import { toast } from '@/app/components/ui/notification-toast';
+import { HoneypotField, useFormGuard } from '@/app/components/partials/FormGuard';
 
 const checklist = [
   'Hands-on sessions built entirely around your real stack and challenges.',
@@ -22,6 +23,7 @@ export default function WorkshopLeadCTASection() {
   const [leadForm, setLeadForm] = useState({ company: '', firstName: '', lastName: '', phone: '', email: '' });
   const [agreed, setAgreed] = useState(false);
   const [leadStatus, setLeadStatus] = useState<'idle' | 'submitting' | 'submitted' | 'error'>('idle');
+  const { trapRef, guardFields } = useFormGuard();
 
   const updateLeadField = (field: keyof typeof leadForm) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setLeadForm((f) => ({ ...f, [field]: e.target.value }));
@@ -41,6 +43,7 @@ export default function WorkshopLeadCTASection() {
           company: leadForm.company,
           phone: leadForm.phone,
           topic: 'Private Workshop',
+          ...guardFields(),
         }),
       });
       if (!res.ok) throw new Error('server');
@@ -83,13 +86,7 @@ export default function WorkshopLeadCTASection() {
             <div>
               <h2
                 className="m-0 max-w-[540px] text-[32px] font-bold leading-[1.08] sm:text-[42px] lg:text-[54px]"
-                style={{
-                  background: 'linear-gradient(90deg, #15803D 0%, #59C28A 55%, #EAFBF0 100%)',
-                  WebkitBackgroundClip: 'text',
-                  backgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  color: 'transparent',
-                }}
+                style={{ color: '#ffffff' }}
               >
                 Why teams book with us
               </h2>
@@ -101,7 +98,7 @@ export default function WorkshopLeadCTASection() {
               <ul className="mt-9 flex flex-col gap-4">
                 {checklist.map((item) => (
                   <li key={item} className="flex items-center gap-3.5">
-                    <span className="flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full" style={{ background: '#59C28A' }}>
+                    <span className="flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full" style={{ background: '#BECBFF' }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B1220" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
@@ -114,11 +111,12 @@ export default function WorkshopLeadCTASection() {
 
             {/* Right column — lead form */}
             <div className="lg:pt-2">
-              <h3 className="m-0 text-[28px] font-bold leading-[1.15] sm:text-[32px]" style={{ color: '#59C28A' }}>
+              <h3 className="m-0 text-[28px] font-bold leading-[1.15] sm:text-[32px]" style={{ color: '#ffffff' }}>
                 Book your workshop
               </h3>
 
               <form onSubmit={handleLeadSubmit} className="mt-8 flex flex-col gap-4">
+                <HoneypotField inputRef={trapRef} />
                 <div>
                   <label htmlFor="workshop-company" className="sr-only">Company name</label>
                   <input
@@ -128,7 +126,7 @@ export default function WorkshopLeadCTASection() {
                     placeholder="Company name *"
                     value={leadForm.company}
                     onChange={updateLeadField('company')}
-                    className="h-11 w-full rounded-14 border-0 bg-[#F7F7F9] px-[18px] text-[14px] text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-shadow focus:ring-2 focus:ring-[#59C28A]"
+                    className="h-11 w-full rounded-14 border-0 bg-[#F7F7F9] px-[18px] text-[14px] text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-shadow focus:ring-2 focus:ring-[#60a5fa]"
                   />
                 </div>
 
@@ -142,7 +140,7 @@ export default function WorkshopLeadCTASection() {
                       placeholder="First name *"
                       value={leadForm.firstName}
                       onChange={updateLeadField('firstName')}
-                      className="h-11 w-full rounded-14 border-0 bg-[#F7F7F9] px-[18px] text-[14px] text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-shadow focus:ring-2 focus:ring-[#59C28A]"
+                      className="h-11 w-full rounded-14 border-0 bg-[#F7F7F9] px-[18px] text-[14px] text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-shadow focus:ring-2 focus:ring-[#60a5fa]"
                     />
                   </div>
                   <div>
@@ -154,7 +152,7 @@ export default function WorkshopLeadCTASection() {
                       placeholder="Last name *"
                       value={leadForm.lastName}
                       onChange={updateLeadField('lastName')}
-                      className="h-11 w-full rounded-14 border-0 bg-[#F7F7F9] px-[18px] text-[14px] text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-shadow focus:ring-2 focus:ring-[#59C28A]"
+                      className="h-11 w-full rounded-14 border-0 bg-[#F7F7F9] px-[18px] text-[14px] text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-shadow focus:ring-2 focus:ring-[#60a5fa]"
                     />
                   </div>
                 </div>
@@ -168,7 +166,7 @@ export default function WorkshopLeadCTASection() {
                     placeholder="Phone number *"
                     value={leadForm.phone}
                     onChange={updateLeadField('phone')}
-                    className="h-11 w-full rounded-14 border-0 bg-[#F7F7F9] px-[18px] text-[14px] text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-shadow focus:ring-2 focus:ring-[#59C28A]"
+                    className="h-11 w-full rounded-14 border-0 bg-[#F7F7F9] px-[18px] text-[14px] text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-shadow focus:ring-2 focus:ring-[#60a5fa]"
                   />
                 </div>
 
@@ -181,7 +179,7 @@ export default function WorkshopLeadCTASection() {
                     placeholder="Email *"
                     value={leadForm.email}
                     onChange={updateLeadField('email')}
-                    className="h-11 w-full rounded-14 border-0 bg-[#F7F7F9] px-[18px] text-[14px] text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-shadow focus:ring-2 focus:ring-[#59C28A]"
+                    className="h-11 w-full rounded-14 border-0 bg-[#F7F7F9] px-[18px] text-[14px] text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-shadow focus:ring-2 focus:ring-[#60a5fa]"
                   />
                 </div>
 
@@ -192,7 +190,7 @@ export default function WorkshopLeadCTASection() {
                     required
                     checked={agreed}
                     onChange={(e) => setAgreed(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-0 accent-[#59C28A]"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-0 accent-[#BECBFF]"
                   />
                   <span>
                     <span className="text-red-400">*</span> By submitting this form, I accept NativeCloud&apos;s{' '}

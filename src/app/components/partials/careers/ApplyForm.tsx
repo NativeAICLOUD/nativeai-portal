@@ -4,6 +4,7 @@ import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { toast } from '@/app/components/ui/notification-toast';
+import { HoneypotField, useFormGuard } from '@/app/components/partials/FormGuard';
 
 type Props = {
   jobTitle: string;
@@ -31,6 +32,7 @@ export default function ApplyForm({ jobTitle, jobSlug, department, location, wor
   const [status, setStatus] = useState<Status>('idle');
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const { trapRef, guardFields } = useFormGuard();
 
   const modelStyle = MODEL_COLORS[workModel] ?? MODEL_COLORS['On-site'];
 
@@ -71,6 +73,7 @@ export default function ApplyForm({ jobTitle, jobSlug, department, location, wor
       fd.append('why', why);
       fd.append('cover', cover);
       fd.append('cv', cvFile);
+      Object.entries(guardFields()).forEach(([key, value]) => fd.append(key, String(value)));
 
       const res = await fetch('/api/careers/apply', { method: 'POST', body: fd });
       if (!res.ok) throw new Error();
@@ -116,6 +119,8 @@ export default function ApplyForm({ jobTitle, jobSlug, department, location, wor
       animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
     >
+
+      <HoneypotField inputRef={trapRef} />
 
       {/* Job summary card */}
       <div className="rounded-2xl border border-black/[0.07] bg-white px-6 py-5 flex items-center justify-between gap-4">

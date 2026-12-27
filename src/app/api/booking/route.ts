@@ -2,20 +2,15 @@ import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
 import db from '@/lib/db';
 import Booking from '@/models/Booking';
-import { BOOKING, graphConfig } from '@/lib/booking/config';
+import { BOOKING } from '@/lib/booking/config';
 import { getFreeSlots } from '@/lib/booking/availability';
-import { createMeeting } from '@/lib/booking/graph';
-import { escapeHtml, sendBookingEmails } from '@/lib/booking/emails';
-import { summarizeProject } from '@/lib/booking/summary';
-import { toEmailData, toPublicBooking } from '@/lib/booking/serialize';
+import { addToCalendar, announceBooking } from '@/lib/booking/confirm';
+import { toPublicBooking } from '@/lib/booking/serialize';
 import { manageUrl } from '@/lib/booking/token';
-import { BOOKING_LIMITS as LIMITS, BOOKING_SERVICE_IDS, isBusinessEmail, isValidEmail, serviceLabel } from '@/lib/booking/shared';
-import { clientIp, createRateLimiter } from '@/lib/rate-limit';
-
-const rateLimited = createRateLimiter({ limit: 6, windowMs: 10 * 60_000 });
-
-/** A person cannot read step 3 and fill it in faster than this. */
-const MIN_FILL_MS = 2500;
+import { BOOKING_LIMITS as LIMITS, BOOKING_SERVICE_IDS, isBusinessEmail, isValidEmail } from '@/lib/booking/shared';
+import { guardSubmission, limitByIp } from '@/lib/spam/guard';
+import { quarantine } from '@/lib/spam/quarantine';
+import { HONEYPOT_FIELD } from '@/lib/spam/shared';
 
 function isTimeZone(value: string): boolean {
   try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; } catch { return false; }
@@ -32,17 +27,16 @@ const bodySchema = z.object({
   timeZone: z.string().max(64).refine(isTimeZone),
   requestId: z.string().uuid(),
   // spam traps: a hidden field people never fill, and the time spent on the form
-  website: z.string().optional(),
-  elapsedMs: z.number().optional(),
+  [HONEYPOT_FIELD]: z.string().max(500).optional().catch('invalid'),
+  elapsedMs: z.number().optional().catch(undefined),
 });
 
 export async function POST(request: Request) {
-  if (rateLimited(clientIp(request))) {
-    return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
-  }
+  const flooded = await limitByIp(request, 'booking');
+  if (flooded) return flooded;
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success || parsed.data.website || (parsed.data.elapsedMs ?? 0) < MIN_FILL_MS) {
+  if (!parsed.success) {
     return NextResponse.json({ error: 'invalid_request' }, { status: 400 });
   }
   const data = parsed.data;
@@ -51,6 +45,8 @@ export async function POST(request: Request) {
   const now = Date.now();
 
   let booking: any;
+  let guard: Awaited<ReturnType<typeof guardSubmission>> | undefined;
+  const giveBack = async () => { if (guard && guard.action !== 'deny') await guard.refund(); };
   try {
     await db.connect();
     await Booking.init(); // the unique indexes must exist before the first insert
@@ -61,9 +57,21 @@ export async function POST(request: Request) {
       return NextResponse.json({ booking: toPublicBooking(existing), manageUrl: manageUrl(origin, String(existing._id)) });
     }
 
+    guard = await guardSubmission(request, {
+      form: 'booking',
+      scope: 'lead',
+      email: data.email,
+      content: {
+        name: data.name, other: [data.company], message: data.message,
+        honeypot: data[HONEYPOT_FIELD], elapsedMs: data.elapsedMs,
+      },
+    });
+    if (guard.action === 'deny') return guard.response;
+
     // Never trust the client's slot: re-check it against the calendar right now.
     const { slots } = await getFreeSlots(now);
     if (!slots.includes(start)) {
+      await giveBack(); // the visitor has to pick another time — that is not a second submission
       return NextResponse.json({ error: 'slot_taken' }, { status: 409 });
     }
 
@@ -85,9 +93,11 @@ export async function POST(request: Request) {
         timeZone: data.timeZone,
         status: 'pending',
         requestId: data.requestId,
+        held: guard.action === 'quarantine',
       });
     } catch (err: any) {
       if (err?.code !== 11000) throw err;
+      await giveBack();
       // Lost a race: either this same request (requestId) or someone else took the slot.
       const same = await Booking.findOne({ requestId: data.requestId });
       if (same) return NextResponse.json({ booking: toPublicBooking(same), manageUrl: manageUrl(origin, String(same._id)) });
@@ -95,41 +105,38 @@ export async function POST(request: Request) {
     }
   } catch (err) {
     console.error('[booking] create failed:', err instanceof Error ? err.message : err);
+    await giveBack();
     return NextResponse.json({ error: 'unavailable' }, { status: 503 });
   }
 
   const id = String(booking._id);
   const link = manageUrl(origin, id);
 
-  if (graphConfig()) {
+  if (guard.action === 'quarantine') {
+    // Looks suspicious: the time stays reserved as an unconfirmed request, but nothing goes to the
+    // calendar or by email until a person has released it.
     try {
-      const first = escapeHtml(data.name.split(/\s+/)[0]);
-      const meeting = await createMeeting({
-        transactionId: id,
-        subject: `NativeCloud consultation — ${data.name} (${data.company})`,
-        // This body is sent to the visitor in the invitation — no internal notes here.
-        bodyHtml: `<p>Hi ${first},</p><p>This is your free 30-minute consultation with NativeCloud’s engineers on <b>${escapeHtml(serviceLabel(data.service))}</b>.</p><p>Need a different time? <a href="${link}">Reschedule or cancel</a>.</p>`,
-        start,
-        end: start + BOOKING.durationMinutes * 60_000,
-        attendee: { name: data.name, email: data.email },
-      });
-      booking.status = 'confirmed';
-      booking.graphEventId = meeting.id;
-      booking.joinUrl = meeting.joinUrl;
-      await booking.save();
+      await quarantine('booking', guard, { bookingId: id });
     } catch (err) {
-      console.error('[booking] calendar event failed:', err instanceof Error ? err.message : err);
-      await Booking.deleteOne({ _id: booking._id }).catch(() => {}); // release the slot
+      console.error('[booking] quarantine failed:', err instanceof Error ? err.message : err);
+      await Booking.deleteOne({ _id: booking._id }).catch(() => {});
+      await giveBack();
       return NextResponse.json({ error: 'unavailable' }, { status: 503 });
     }
+    return NextResponse.json({ booking: toPublicBooking(booking), manageUrl: link }, { status: 201 });
+  }
+
+  try {
+    await addToCalendar(booking, link);
+  } catch (err) {
+    console.error('[booking] calendar event failed:', err instanceof Error ? err.message : err);
+    await Booking.deleteOne({ _id: booking._id }).catch(() => {}); // release the slot
+    await giveBack();
+    return NextResponse.json({ error: 'unavailable' }, { status: 503 });
   }
 
   // Emails and the optional AI summary must not delay the confirmation screen.
-  after(async () => {
-    const summary = await summarizeProject({ service: data.service, message: data.message });
-    if (summary) await Booking.updateOne({ _id: booking._id }, { aiSummary: summary }).catch(() => {});
-    await sendBookingEmails('booked', toEmailData(booking), link, summary);
-  });
+  after(() => announceBooking(booking, link));
 
   return NextResponse.json({ booking: toPublicBooking(booking), manageUrl: link }, { status: 201 });
 }

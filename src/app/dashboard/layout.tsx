@@ -10,6 +10,7 @@ const NAV = [
   { href: '/dashboard/clients', label: 'Clients' },
   { href: '/dashboard/contact-subjects', label: 'Contact Subjects' },
   { href: '/dashboard/jobs', label: 'Jobs' },
+  { href: '/dashboard/spam', label: 'Spam review' },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

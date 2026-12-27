@@ -330,8 +330,9 @@ function Navbar() {
             // solid white on About so the hero glow never sits behind the "Let's talk" pill
             ? 'bg-white'
             : scrolled
-            ? 'bg-white/90 backdrop-blur-xl'
-            : 'bg-transparent'
+            ? 'bg-white/[0.97] backdrop-blur-xl'
+            // white fog over the hero, fading out at the bottom edge so there is no hard line
+            : 'bg-gradient-to-b from-white from-40% via-white/85 via-75% to-white/0'
           : scrolled
           ? 'bg-[#0a0a0a]/90 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_4px_32px_rgba(0,0,0,0.35)]'
           : 'bg-[#0a0a0a] border-b border-white/[0.06]'

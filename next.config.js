@@ -13,7 +13,12 @@ const withPWA = require('next-pwa')({
   disable: process.env.NODE_ENV === 'development',
   register: true,
   skipWaiting: true,
-  runtimeCaching,
+  runtimeCaching: [
+    // Vercel BotID's challenge must always come fresh from the network; a cached copy would
+    // make real visitors look like bots.
+    { urlPattern: /\/149e9513-01fa-4fb0-aad4-566afd725d1b\//, handler: 'NetworkOnly' },
+    ...runtimeCaching,
+  ],
   buildExcludes: [/middleware-manifest.json$/],
 });
 

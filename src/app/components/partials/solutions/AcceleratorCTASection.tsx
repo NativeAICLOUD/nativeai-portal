@@ -5,6 +5,7 @@ import { Link } from 'react-transition-progress/next';
 import { Constants } from '@/Constants';
 import { CONTAINER } from '@/app/components/partials/services/ServiceUI';
 import { toast } from '@/app/components/ui/notification-toast';
+import { HoneypotField, useFormGuard } from '@/app/components/partials/FormGuard';
 
 const checklist = [
   'Expert guidance to choose the right Azure AI service for your use case.',
@@ -22,6 +23,7 @@ export default function AcceleratorCTASection() {
   const [leadForm, setLeadForm] = useState({ company: '', firstName: '', lastName: '', phone: '', email: '' });
   const [agreed, setAgreed] = useState(false);
   const [leadStatus, setLeadStatus] = useState<'idle' | 'submitting' | 'submitted' | 'error'>('idle');
+  const { trapRef, guardFields } = useFormGuard();
 
   const updateLeadField = (field: keyof typeof leadForm) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setLeadForm((f) => ({ ...f, [field]: e.target.value }));
@@ -41,6 +43,7 @@ export default function AcceleratorCTASection() {
           company: leadForm.company,
           phone: leadForm.phone,
           topic: 'AI Accelerator',
+          ...guardFields(),
         }),
       });
       if (!res.ok) throw new Error('server');
@@ -121,6 +124,7 @@ export default function AcceleratorCTASection() {
               </h3>
 
               <form onSubmit={handleLeadSubmit} className="mt-8 flex flex-col gap-4">
+                <HoneypotField inputRef={trapRef} />
                 <div>
                   <label htmlFor="accel-company" className="sr-only">Company name</label>
                   <input

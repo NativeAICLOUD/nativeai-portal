@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, LoaderCircle, TriangleAlert } from 'lucide-react';
 import { useContactSubjects } from '@/lib/useContactSubjects';
 import { isValidEmail } from '@/lib/booking/shared';
+import { HoneypotField, useFormGuard } from '@/app/components/partials/FormGuard';
 import { errorCls, fieldCls, labelCls, linkBtnCls, optionalCls, primaryBtnCls, secondaryBtnCls } from './booking-client';
 
 const MESSAGE_MAX = 2000;
@@ -23,7 +24,7 @@ export default function MessageForm({ onBack, onSent }: { onBack: () => void; on
   const subjects = useContactSubjects();
   const [form, setForm] = useState(EMPTY);
   const [touched, setTouched] = useState<Partial<Record<Key, boolean>>>({});
-  const [website, setWebsite] = useState(''); // honeypot
+  const { trapRef, guardFields } = useFormGuard();
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
   const set = (field: Key) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
@@ -40,7 +41,7 @@ export default function MessageForm({ onBack, onSent }: { onBack: () => void; on
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, topic: form.topic || 'General enquiry', website }),
+        body: JSON.stringify({ ...form, topic: form.topic || 'General enquiry', ...guardFields() }),
       });
       if (!res.ok) throw new Error('server');
       setStatus('sent');
@@ -98,11 +99,7 @@ export default function MessageForm({ onBack, onSent }: { onBack: () => void; on
         {shown('message') && <p className={errorCls}>{shown('message')}</p>}
       </div>
 
-      {/* Honeypot: invisible to people and assistive tech; only bots fill it. */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="msg-website">Website</label>
-        <input id="msg-website" type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
-      </div>
+      <HoneypotField inputRef={trapRef} />
 
       {status === 'error' && (
         <p role="alert" className="mt-4 flex items-start gap-2 rounded-lg border border-[#ffcecb] bg-[#fff1f0] px-3.5 py-2.5 text-[13px] text-[#a40e26]">

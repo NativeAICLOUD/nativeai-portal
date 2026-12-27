@@ -513,22 +513,22 @@ export default function AIAgentsRAGPage() {
         </div>
       </section>
 
-      {/* ── Featured: Realtime Voice AI (same card + live demo as the homepage) ── */}
+      {/* ── Featured: Realtime Voice AI (moved here from the homepage; live demo on the right) ── */}
       <section className="bg-white">
         <div className={`${CONTAINER} ${SECTION_PB}`}>
           <Reveal>
             <div className="grid grid-cols-1 gap-10 rounded-3xl border border-[#E6E6E6] bg-[#FAFBFF] p-6 sm:p-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:p-14">
               <div className="flex flex-col justify-center">
-                <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#0066B3]">
-                  Featured · Realtime Voice AI
+                <span className="w-fit rounded-full bg-[#E1F0FF] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#0066B3]">
+                  Featured innovation · Realtime AI
                 </span>
-                <h3 className="m-0 mt-4 text-[28px] font-medium leading-[1.12] tracking-[-0.02em] text-[#111827] sm:text-[34px]">
-                  Beyond chat. Talk to your business systems.
+                <h3 className="m-0 mt-6 text-[32px] font-medium leading-[1.08] tracking-[-0.03em] text-[#111827] sm:text-[40px] lg:text-[44px]">
+                  Beyond chat.
+                  <br />
+                  AI that works with you.
                 </h3>
-                <p className="mt-5 text-[16px] leading-[1.6] text-[#374151]">
-                  Ask a question out loud, get an answer in seconds, and let the agent look things up or
-                  take the next step — connected to your data, running securely inside your cloud, with
-                  every action logged.
+                <p className="m-0 mt-5 text-[18px] leading-[1.5] text-[#4B5563]">
+                  Speak naturally. Get answers. Automate workflows.
                 </p>
                 <ul role="list" className="m-0 mt-6 flex list-none flex-col gap-2.5 p-0">
                   {voicePoints.map((t) => (

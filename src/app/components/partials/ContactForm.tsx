@@ -8,15 +8,19 @@ import { button } from "../utils/tw-variants";
 import { Constants } from "@/Constants";
 import { useContactSubjects } from "@/lib/useContactSubjects";
 import { toast } from "@/app/components/ui/notification-toast";
+import { HoneypotField, useFormGuard } from "@/app/components/partials/FormGuard";
+
+/** Letters of any script with the usual name punctuation: José, Müller-Lüdenscheidt, O’Brien, 李小龙 */
+const NAME = /^\p{L}[\p{L}\p{M}'’.\- ]*$/u;
 
 const contactFormValidationSchema = z
   .object({
     firstname: z.string()
       .min(1, { message: "Firstname is required" })
-      .refine((value) => /^[a-zA-Z]+[-'s]?[a-zA-Z ]+$/.test(value), 'Firstname should contain only alphabets.'),
+      .refine((value) => NAME.test(value.trim()), 'Firstname should contain only alphabets.'),
     lastname: z.string()
       .min(1, { message: "Lastname is required" })
-      .refine((value) => /^[a-zA-Z]+[-'s]?[a-zA-Z ]+$/.test(value), 'Lastname should contain only alphabets.'),
+      .refine((value) => NAME.test(value.trim()), 'Lastname should contain only alphabets.'),
     phone: z.string()
       .min(1, { message: "Phone number is required" }),
     email: z.string()
@@ -45,6 +49,7 @@ function ContactUsForm({
     mode: 'onChange',
   });
   const subjectOptions = useContactSubjects();
+  const { trapRef, guardFields } = useFormGuard();
 
   const onSubmitForm = async (data: ContactFormValidationSchema) => {
     if (!isValid) {
@@ -60,6 +65,7 @@ function ContactUsForm({
           phone: data.phone,
           topic: data.subject,
           message: data.message,
+          ...guardFields(),
         }),
       });
       if (!res.ok) throw new Error('server');
@@ -76,6 +82,7 @@ function ContactUsForm({
       onSubmit={handleSubmit(onSubmitForm)}
       noValidate
     >
+      <HoneypotField inputRef={trapRef} />
       <h2 className="mb-12 mt-2 text-center text-lg sm:text-2.5xl font-bold uppercase outline-0">
         Let&apos;s Talk
       </h2>

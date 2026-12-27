@@ -2,56 +2,56 @@
 
 import { Fragment } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Sparkles, Globe, Palette, Server, ShieldCheck, Workflow, type LucideIcon } from "lucide-react";
+import { Sparkles, Globe, Palette, Server, ShieldCheck, Smartphone, Workflow, type LucideIcon } from "lucide-react";
 import { CONTAINER, Eyebrow, SECTION_Y, H2, BODY } from "./HomeUI";
 
 /* ── Category configuration (data-driven) ─────────────────────────
    Icons: provided glyph SVGs where available, matching vectors elsewhere.
-   Icon colour is the existing NativeCloud brand colour per category;
-   the chip background is the soft pastel tint used on every card. */
+   Every icon shares one brand blue on one pale tile, so the section stays calm. */
+const ICON_BLUE = "#2563EB";
+const ICON_BG = "#EEF3FE";
+const PANEL_TINT = "#F4F7FE";
+
 type CatVisual =
   | { type: "glyph"; src: string }
   | { type: "lucide"; icon: LucideIcon };
 
-type CategoryMeta = { visual: CatVisual; color: string; bg: string };
+type CategoryMeta = { visual: CatVisual };
 
 const CATEGORY_META: Record<string, CategoryMeta> = {
-  "agentic AI":         { visual: { type: "lucide", icon: Workflow },                        color: "#2563EB", bg: "#EFF5FF" },
-  "generative AI":      { visual: { type: "lucide", icon: Sparkles },                        color: "#FF8A3D", bg: "#FFF4EA" },
-  backend:              { visual: { type: "lucide", icon: Server },                          color: "#059669", bg: "#ECFDF5" },
-  frontend:             { visual: { type: "glyph", src: "/icons/web-frontend.svg" },         color: "#4F46E5", bg: "#F2F0FF" },
-  mobile:               { visual: { type: "glyph", src: "/icons/mobile-icons.png" },         color: "#0F8B83", bg: "#EFFAF8" },
-  devOps:               { visual: { type: "glyph", src: "/icons/cloud-and-devops.svg" },     color: "#7C3AED", bg: "#F8F0FF" },
-  security:             { visual: { type: "lucide", icon: ShieldCheck },                     color: "#0E7490", bg: "#ECFEFF" },
-  "API & integrations": { visual: { type: "glyph", src: "/icons/api-and-integrations.svg" }, color: "#E11D48", bg: "#FFF2F2" },
-  webflow:              { visual: { type: "lucide", icon: Globe },                           color: "#1D4ED8", bg: "#EEF4FF" },
-  design:               { visual: { type: "lucide", icon: Palette },                         color: "#DB2777", bg: "#FDF0F6" },
+  "agentic AI":         { visual: { type: "lucide", icon: Workflow } },
+  "generative AI":      { visual: { type: "lucide", icon: Sparkles } },
+  backend:              { visual: { type: "lucide", icon: Server } },
+  frontend:             { visual: { type: "glyph", src: "/icons/web-frontend.svg" } },
+  mobile:               { visual: { type: "lucide", icon: Smartphone } },
+  devOps:               { visual: { type: "glyph", src: "/icons/cloud-and-devops.svg" } },
+  security:             { visual: { type: "lucide", icon: ShieldCheck } },
+  "API & integrations": { visual: { type: "glyph", src: "/icons/api-and-integrations.svg" } },
+  webflow:              { visual: { type: "lucide", icon: Globe } },
+  design:               { visual: { type: "lucide", icon: Palette } },
 };
 
 const FALLBACK_META: CategoryMeta = {
   visual: { type: "lucide", icon: Sparkles },
-  color: "#2563EB",
-  bg: "#EFF5FF",
 };
 
-/* ── Category icon — same glyph/lucide source as before, untouched ── */
+/* ── Category icon — glyph files carry their own colours, so they are used as a
+   mask and filled with the shared blue; lucide icons take it directly ── */
 function CategoryIcon({ meta, size = 26 }: { meta: CategoryMeta; size?: number }) {
   if (meta.visual.type === "glyph") {
+    const mask = `url("${meta.visual.src}") center / contain no-repeat`;
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={meta.visual.src}
-        alt=""
-        style={{ height: size, width: "auto" }}
-        className="object-contain"
+      <span
         aria-hidden="true"
+        className="block"
+        style={{ height: size, width: size, background: ICON_BLUE, mask, WebkitMask: mask }}
       />
     );
   }
   const Icon = meta.visual.icon;
   return (
     <Icon
-      style={{ color: meta.color, height: size, width: size }}
+      style={{ color: ICON_BLUE, height: size, width: size }}
       strokeWidth={1.8}
       aria-hidden="true"
     />
@@ -96,7 +96,7 @@ function CategoryCard({ category, meta, featured = false }: { category: string; 
     >
       <span
         className={`grid shrink-0 place-items-center rounded-[14px] ${featured ? 'h-14 w-14' : 'h-11 w-11'}`}
-        style={{ background: meta.bg }}
+        style={{ background: ICON_BG }}
       >
         <CategoryIcon meta={meta} size={featured ? 26 : 20} />
       </span>
@@ -109,10 +109,10 @@ function CategoryCard({ category, meta, featured = false }: { category: string; 
   );
 }
 
-/* Group panel — the same soft shell as "What We Offer", tinted per group */
-function GroupPanel({ label, tint, className = '', children }: { label: string; tint: string; className?: string; children: React.ReactNode }) {
+/* Group panel — the same soft shell as "What We Offer", one tint for every group */
+function GroupPanel({ label, className = '', children }: { label: string; className?: string; children: React.ReactNode }) {
   return (
-    <div className={`flex flex-col rounded-[24px] p-4 sm:p-6 ${className}`} style={{ background: tint }}>
+    <div className={`flex flex-col rounded-[24px] p-4 sm:p-6 ${className}`} style={{ background: PANEL_TINT }}>
       <div className="mb-4 flex items-center gap-3 px-1 sm:mb-5">
         <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.2em] text-[#667085]">{label}</p>
       </div>
@@ -169,13 +169,13 @@ export default function TechStackSection() {
             const cats = group.categories;
             const layout =
               gi === 0
-                ? { span: 'lg:col-span-7', tint: '#F4F7FE', grid: 'sm:grid-cols-2' }
+                ? { span: 'lg:col-span-7', grid: 'sm:grid-cols-2' }
                 : gi === 1
-                  ? { span: 'lg:col-span-5', tint: '#F1FAFB', grid: '' }
-                  : { span: 'lg:col-span-12', tint: '#FAF8F6', grid: 'sm:grid-cols-2 lg:grid-cols-4' };
+                  ? { span: 'lg:col-span-5', grid: '' }
+                  : { span: 'lg:col-span-12', grid: 'sm:grid-cols-2 lg:grid-cols-4' };
             return (
               <motion.div key={group.label} className={layout.span} {...rise(gi * 0.08)}>
-                <GroupPanel label={group.label} tint={layout.tint} className="h-full">
+                <GroupPanel label={group.label} className="h-full">
                   <div className={`grid flex-1 grid-cols-1 gap-3 sm:gap-4 ${layout.grid}`}>
                     {cats.map((category, ci) => (
                       <div

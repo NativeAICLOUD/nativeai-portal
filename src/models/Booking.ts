@@ -14,6 +14,8 @@ const BookingSchema = new mongoose.Schema({
   status:       { type: String, enum: ['confirmed', 'pending', 'cancelled'], required: true },
   // true while the booking holds its slot; cleared on cancellation
   active:       { type: Boolean, default: true },
+  // suspicious submission waiting for review: no emails and no calendar event until released
+  held:         { type: Boolean, default: false },
   graphEventId: { type: String, default: null },
   joinUrl:      { type: String, default: null },
   // client-generated idempotency key — a retried submit returns the same booking

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CONTAINER, Eyebrow } from '@/app/components/partials/services/ServiceUI';
 import { toast } from '@/app/components/ui/notification-toast';
+import { HoneypotField, useFormGuard } from '@/app/components/partials/FormGuard';
 
 type FormState = {
   name: string;
@@ -33,6 +34,7 @@ const inputCls = "w-full rounded-lg border border-[#e6e6e6] bg-white px-4 py-3 t
 export default function AirlineContactSection() {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted' | 'error'>('idle');
+  const { trapRef, guardFields } = useFormGuard();
 
   const updateField = (field: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -51,6 +53,7 @@ export default function AirlineContactSection() {
           company: form.company,
           topic: form.interest || 'Airline & Travel Booking',
           message: form.role ? `Role: ${form.role}\n\n${form.message}` : form.message,
+          ...guardFields(),
         }),
       });
       if (!res.ok) throw new Error('server');
@@ -92,6 +95,7 @@ export default function AirlineContactSection() {
                 <div className="mb-6"><Eyebrow>Contact form</Eyebrow></div>
                 <h3 className="m-0 mb-6 text-[18px] font-medium leading-[1.25] text-[#111]">Send us a message</h3>
                 <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <HoneypotField inputRef={trapRef} />
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="ac-name" className="text-[13px] font-medium text-[#374151]">Name</label>
                     <input

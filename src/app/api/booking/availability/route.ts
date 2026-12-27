@@ -2,14 +2,13 @@ import { NextResponse } from 'next/server';
 import { BOOKING } from '@/lib/booking/config';
 import { getFreeSlots } from '@/lib/booking/availability';
 import type { AvailabilityResponse } from '@/lib/booking/shared';
-import { clientIp, createRateLimiter } from '@/lib/rate-limit';
+import { limitByIp } from '@/lib/spam/guard';
 
-const rateLimited = createRateLimiter({ limit: 30, windowMs: 60_000 });
+const LIMIT = { limit: 30, windowMs: 60_000 };
 
 export async function GET(request: Request) {
-  if (rateLimited(clientIp(request))) {
-    return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
-  }
+  const limited = await limitByIp(request, 'booking_availability', LIMIT);
+  if (limited) return limited;
   try {
     const { mode, slots } = await getFreeSlots(Date.now());
     const body: AvailabilityResponse = {

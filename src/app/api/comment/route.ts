@@ -1,6 +1,7 @@
 import db from "@/lib/db";
 import { verifyJwtToken } from "@/lib/jwt";
 import Comment from "@/models/Comment";
+import { guardSubmission } from "@/lib/spam/guard";
 import { NextRequest } from "next/server";
 
 export async function POST(req: NextRequest) {
@@ -14,6 +15,9 @@ export async function POST(req: NextRequest) {
     if (!accessToken || !decodedToken) {
         return new Response(JSON.stringify({ error: "unauthorized (wrong or expired token)" }), { status: 403 })
     }
+
+    const guard = await guardSubmission(req, { form: 'comment', email: String(decodedToken.email) })
+    if (guard.action === 'deny') return guard.response
 
     try {
         const body = await req.json()

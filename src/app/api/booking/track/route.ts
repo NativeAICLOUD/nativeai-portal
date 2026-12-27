@@ -3,15 +3,15 @@ import { z } from 'zod';
 import db from '@/lib/db';
 import BookingFunnelStat from '@/models/BookingFunnelStat';
 import { FUNNEL_EVENTS } from '@/lib/booking/shared';
-import { clientIp, createRateLimiter } from '@/lib/rate-limit';
+import { limitByIp } from '@/lib/spam/guard';
 
 /*
  * Booking-funnel counters. Only an event name and a step number are accepted and they
- * are added to a per-day total — nothing about the visitor is stored (the IP is used
- * in memory for rate limiting only).
+ * are added to a per-day total. The IP is used for rate limiting only, as a keyed hash that
+ * expires after a minute. BotID cannot cover this route: the browser posts it with sendBeacon.
  */
 
-const rateLimited = createRateLimiter({ limit: 40, windowMs: 60_000 });
+const LIMIT = { limit: 40, windowMs: 60_000 };
 
 const bodySchema = z.object({
   event: z.enum(FUNNEL_EVENTS),
@@ -19,7 +19,8 @@ const bodySchema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (rateLimited(clientIp(request))) return new NextResponse(null, { status: 429 });
+  const limited = await limitByIp(request, 'booking_track', LIMIT);
+  if (limited) return limited;
 
   // sendBeacon posts text/plain, so parse the body by hand
   const parsed = bodySchema.safeParse(await request.text().then(JSON.parse).catch(() => null));

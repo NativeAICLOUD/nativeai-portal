@@ -3,16 +3,31 @@ import bcrypt from 'bcrypt';
 import { Resend } from 'resend';
 import db from '@/lib/db';
 import Otp from '@/models/Otp';
+import { guardSubmission, limitByIp } from '@/lib/spam/guard';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+/** The sign-in page shows `error` as it is, so give it a sentence. */
+function denied(response: NextResponse) {
+  const error = response.status === 429
+    ? 'Too many attempts. Please wait a few minutes and try again.'
+    : 'Your request could not be verified. Please reload the page and try again.';
+  return NextResponse.json({ error }, { status: response.status, headers: response.headers });
+}
+
 export async function POST(request: Request) {
   try {
+    const flooded = await limitByIp(request, 'otp');
+    if (flooded) return denied(flooded);
+
     const { email } = await request.json();
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: 'Invalid email address.' }, { status: 400 });
     }
+
+    const guard = await guardSubmission(request, { form: 'otp', email });
+    if (guard.action === 'deny') return denied(guard.response);
 
     const code = String(Math.floor(100000 + Math.random() * 900000));
     const hashed = await bcrypt.hash(code, 10);
